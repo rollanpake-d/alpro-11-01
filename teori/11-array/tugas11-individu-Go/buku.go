@@ -1,3 +1,5 @@
+// ini dari hasil generate AI
+
 type buku < kode, judul, penerbit : string, tahun : integer >
 type tabBuku < array [1..500] of buku >
 
