@@ -20,6 +20,7 @@ func isiData(T *tabMonster, n int) {
 	}
 }
 
+//blok proses ini saya isi dari AI 
 func proses(T tabMonster, n int, x string) (namaMax, namaMin string, hasil Monster, ditemukan bool) {
 	idxMax, idxMin := 0, 0
 	for i := 1; i < n; i++ {
