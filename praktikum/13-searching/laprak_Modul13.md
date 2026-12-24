@@ -4,111 +4,106 @@
 ## Dasar Teori
 
 ### A. [deskripsi searching]
-Array adalah struktur data yang menyimpan sejumlah elemen bertipe sama dengan ukuran tetap, di mana setiap elemen diakses melalui indeks yang dimulai dari 0. Elemen array dapat berupa tipe dasar maupun tipe bentukan (struct). Karena ukurannya tetap, banyaknya elemen yang terisi biasanya dicatat dalam variabel terpisah (n). Operasi umum pada array antara lain pengisian, penelusuran, pencarian nilai ekstrem, penjumlahan, pembalikan, dan penghapusan elemen dengan menggeser elemen setelahnya ke kiri.
+Searching (pencarian) adalah proses menemukan data tertentu di dalam sekumpulan data, misalnya array. Pada sequential search, elemen diperiksa satu per satu dari awal sampai data ditemukan atau seluruh elemen habis, sehingga data tidak perlu terurut. Binary search membagi dua ruang pencarian berulang kali, tetapi mensyaratkan data terurut. Pencarian nilai ekstrem (terkecil atau terbesar) dilakukan dengan menelusuri seluruh elemen dan menyimpan indeks elemen yang paling memenuhi syarat.
 
 ## Guided
 
-### 1. [curah.go]
+### 1. [minmax.go]
 
 ```go
 package main
 
 import "fmt"
 
-const NMAX int = 9999
+const MAX = 9999
 
-type arrReal [NMAX]float64
+type arrInt [MAX]int
 
-// Procedure bacaData(in/out A : arrReal, in n : integer)
-func bacaData(A *arrReal, n int) {
+func inputData(A *arrInt, n int) {
 	for i := 0; i < n; i++ {
 		fmt.Scan(&A[i])
 	}
 }
 
-// Procedure cetakData(in A : arrReal, in n : integer)
-func cetakData(A arrReal, n int) {
+func printData(A arrInt, n int) {
 	for i := 0; i < n; i++ {
-		if i == n-1 {
-			fmt.Printf("%.1f.\n", A[i])
-		} else {
-			fmt.Printf("%.1f, ", A[i])
-		}
+		fmt.Print(A[i], " ")
 	}
+	fmt.Println()
 }
 
-// Procedure cariMaksMin(in A : arrReal, in n : integer, out iMaks, iMin : integer)
-func cariMaksMin(A arrReal, n int, iMaks, iMin *int) {
-	*iMaks = 0
-	*iMin = 0
+func idxMin(A arrInt, n int) int {
+	idx := 0
 	for i := 1; i < n; i++ {
-		// Menggunakan > dan < (bukan >= atau <=) agar jika ada nilai sama, indeks pertama yang diambil
-		if A[i] > A[*iMaks] {
-			*iMaks = i
-		}
-		if A[i] < A[*iMin] {
-			*iMin = i
+		if A[i] < A[idx] {
+			idx = i
 		}
 	}
+	return idx
 }
 
-// Function rataRata(A : arrReal, n : integer) -> real
-func rataRata(A arrReal, n int) float64 {
-	var total float64 = 0
+func idxMax(A arrInt, n int) int {
+	idx := 0
+	for i := 1; i < n; i++ {
+		if A[i] > A[idx] {
+			idx = i
+		}
+	}
+	return idx
+}
+
+func keduaTerkecil(A arrInt, n, min int, ada *bool, nilai *int) {
+	*ada = false
 	for i := 0; i < n; i++ {
-		total += A[i]
+		if A[i] > min && (!*ada || A[i] < *nilai) {
+			*ada, *nilai = true, A[i]
+		}
 	}
-	return total / float64(n)
 }
 
-// Procedure balikData(in/out A : arrReal, in n : integer)
-func balikData(A *arrReal, n int) {
-	var temp float64
-	for i := 0; i < n/2; i++ {
-		temp = A[i]
-		A[i] = A[n-1-i]
-		A[n-1-i] = temp
+func keduaTerbesar(A arrInt, n, maks int, ada *bool, nilai *int) {
+	*ada = false
+	for i := 0; i < n; i++ {
+		if A[i] < maks && (!*ada || A[i] > *nilai) {
+			*ada, *nilai = true, A[i]
+		}
+	}
+}
+
+func cetakKedua(label string, ada bool, nilai int) {
+	if ada {
+		fmt.Println(label, nilai)
+	} else {
+		fmt.Println(label, "tidak ada")
 	}
 }
 
 func main() {
-	var data arrReal
-	var n, iMaks, iMin int
+	var A arrInt
+	var n, nilai int
+	var ada bool
 
-	// Baca banyaknya data N
 	fmt.Scan(&n)
+	inputData(&A, n)
+	fmt.Println("Data:")
+	printData(A, n)
 
-	// Validasi batas N sesuai soal (1 <= N <= 9999)
-	if n >= 1 && n <= NMAX {
-		// 1. Baca N data curah hujan
-		bacaData(&data, n)
+	min, maks := idxMin(A, n), idxMax(A, n)
+	fmt.Printf("Nilai terkecil: %d (indeks ke-%d)\n", A[min], min)
+	fmt.Printf("Nilai terbesar: %d (indeks ke-%d)\n", A[maks], maks)
 
-		// 2. Cetak data awal
-		fmt.Print("Data awal: ")
-		cetakData(data, n)
-
-		// 3. Cari dan cetak nilai tertinggi & terendah beserta posisinya (indeks + 1)
-		cariMaksMin(data, n, &iMaks, &iMin)
-		fmt.Printf("Tertinggi: %.1f (data ke-%d)\n", data[iMaks], iMaks+1)
-		fmt.Printf("Terendah: %.1f (data ke-%d)\n", data[iMin], iMin+1)
-
-		// 4. Hitung dan cetak rata-rata (2 angka di belakang koma)
-		fmt.Printf("Rata-rata: %.2f\n", rataRata(data, n))
-
-		// 5. Balik urutan elemen tanpa array bantuan dan cetak hasilnya
-		balikData(&data, n)
-		fmt.Print("Data setelah dibalik: ")
-		cetakData(data, n)
-	}
+	keduaTerkecil(A, n, A[min], &ada, &nilai)
+	cetakKedua("Terkecil kedua:", ada, nilai)
+	keduaTerbesar(A, n, A[maks], &ada, &nilai)
+	cetakKedua("Terbesar kedua:", ada, nilai)
 }
-
 ```
 #### Deskripsi
-Program Go ini mengolah data curah hujan yang disimpan dalam array bertipe float64 dengan kapasitas maksimum 9999. Program membaca N data, menampilkannya, mencari nilai tertinggi dan terendah beserta posisinya, menghitung rata-rata, lalu membalik urutan elemen tanpa array bantuan.
+Program Go ini membaca N bilangan bulat ke dalam array, lalu mencari nilai terkecil dan terbesar beserta indeksnya, serta nilai terkecil kedua dan terbesar kedua dengan menelusuri array tanpa mengurutkannya. Jika nilai kedua tidak ada, program menampilkan "tidak ada".
 
 ## Unguided
 
-### 1. [perpustakaan.go]
+### 1. [penonton.go]
 
 ```go
 package main
@@ -117,96 +112,72 @@ import "fmt"
 
 const NMAX = 100
 
-type book struct {
-	code, title     string
-	borrowed, pages int
+type Penonton struct {
+	ID, NomorKursi int
+	Nama           string
 }
 
-type books [NMAX]book
+type arrPenonton [NMAX]Penonton
 
-func bacaData(T *books, n *int) {
-	var code string
-	*n = 0
-	fmt.Scan(&code)
-	for code != "SELESAI" && *n < NMAX {
-		T[*n].code = code
-		fmt.Scan(&T[*n].title, &T[*n].borrowed, &T[*n].pages)
-		*n++
-		fmt.Scan(&code)
-	}
-}
-
-func cetakData(T books, n int) {
+func idxGanjilMin(T arrPenonton, n int) int {
+	idx := -1
 	for i := 0; i < n; i++ {
-		fmt.Println(T[i].code, T[i].title, T[i].borrowed, T[i].pages)
-	}
-}
-
-func hapusBuku(T *books, n *int, x int) {
-	i := 0
-	for i < *n {
-		if T[i].borrowed < x {
-			for j := i; j < *n-1; j++ {
-				T[j] = T[j+1]
-			}
-			*n--
-		} else {
-			i++
-		}
-	}
-}
-
-func totalPinjam(T books, n int) int {
-	total := 0
-	for i := 0; i < n; i++ {
-		total += T[i].borrowed
-	}
-	return total
-}
-
-func idxFavorit(T books, n int) int {
-	idx := 0
-	for i := 1; i < n; i++ {
-		if T[i].borrowed > T[idx].borrowed || T[i].borrowed == T[idx].borrowed && T[i].pages < T[idx].pages {
+		if T[i].NomorKursi%2 != 0 && (idx == -1 || T[i].NomorKursi < T[idx].NomorKursi) {
 			idx = i
 		}
 	}
 	return idx
 }
 
-func main() {
-	var T books
-	var n, x int
-	bacaData(&T, &n)
-	fmt.Scan(&x)
-
-	fmt.Println("Data awal:")
-	cetakData(T, n)
-	hapusBuku(&T, &n, x)
-	fmt.Printf("Data setelah penghapusan (peminjaman >= %d):\n", x)
-	if n == 0 {
-		fmt.Println("Tidak ada buku tersisa")
-		return
+func idxGenapMax(T arrPenonton, n int) int {
+	idx := -1
+	for i := 0; i < n; i++ {
+		if T[i].NomorKursi%2 == 0 && (idx == -1 || T[i].NomorKursi > T[idx].NomorKursi) {
+			idx = i
+		}
 	}
-	cetakData(T, n)
-	fmt.Println("Total peminjaman:", totalPinjam(T, n))
-	fmt.Println("Buku paling sering dipinjam:")
-	i := idxFavorit(T, n)
-	fmt.Println(T[i].code, T[i].title, T[i].borrowed, T[i].pages)
+	return idx
+}
+
+func cetakPenonton(p Penonton) {
+	fmt.Printf("ID: %d | Nama: %s | Kursi: %d\n", p.ID, p.Nama, p.NomorKursi)
+}
+
+func main() {
+	var T arrPenonton
+	var n int
+	fmt.Scan(&n)
+	for i := 0; i < n; i++ {
+		fmt.Scan(&T[i].ID, &T[i].Nama, &T[i].NomorKursi)
+	}
+
+	fmt.Println("=== KURSI GANJIL (NOMOR TERKECIL) ===")
+	if i := idxGanjilMin(T, n); i != -1 {
+		cetakPenonton(T[i])
+	} else {
+		fmt.Println("Tidak ada penonton kursi ganjil")
+	}
+
+	fmt.Println("=== KURSI GENAP (NOMOR TERBESAR) ===")
+	if i := idxGenapMax(T, n); i != -1 {
+		cetakPenonton(T[i])
+	} else {
+		fmt.Println("Tidak ada penonton kursi genap")
+	}
 }
 ```
 ##### output
 
-https://github.com/rollanpake-d/alpro-11-01/blob/64ee5bb6caa3aa114dcdb36fa72365a7629463b6/praktikum/12-array/unguided/image.png
+https://github.com/rollanpake-d/alpro-11-01/blob/7989128e9fd94a421ba36cbc6a596b8779afd5a3/praktikum/13-searching/unguided/image.png
 
 #### Deskripsi
-Program Go ini mengelola data buku perpustakaan menggunakan subprogram: membaca data, menghapus buku dengan peminjaman di bawah batas X, kemudian menampilkan sisa buku, total peminjaman, serta buku yang paling diminati.
+Program Go ini membaca data penonton (ID, nama, nomor kursi), lalu mencari penonton kursi ganjil bernomor terkecil dan penonton kursi genap bernomor terbesar. Indeks bernilai -1 menandakan tidak ada penonton yang memenuhi syarat.
 
 <!-- Duplikasi blok "### [nama_soal]" sesuai jumlah folder soal di dalam unguided -->
-### 1. "perpustakaan.go"
+### 1. "penonton.go"
 
 ## Kesimpulan
-Praktikum ini mengenalkan penggunaan array untuk menyimpan dan mengolah sekumpulan data bertipe sama, baik tipe dasar (float64) maupun struct. Melalui program curah hujan dan perpustakaan, dipelajari cara mengisi, menelusuri, mencari nilai ekstrem, membalik, serta menghapus elemen array, dengan subprogram agar kode lebih terstruktur dan mudah dipahami.
+Praktikum ini mengenalkan konsep searching pada array, khususnya pencarian nilai ekstrem dengan penelusuran berurutan. Melalui program minmax dan penonton, dipelajari cara mencari nilai terkecil, terbesar, dan data yang memenuhi syarat tertentu tanpa mengurutkan data, dengan subprogram agar kode lebih terstruktur.
 
 ## Referensi
-1. Modul 11_Prosedur - sumber: Modul Informatics lab,Telkom University.
+1. Modul 13_Searching - sumber: Modul Informatics lab,Telkom University.

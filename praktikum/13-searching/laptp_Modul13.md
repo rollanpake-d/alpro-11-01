@@ -1,7 +1,60 @@
 # <h1 align="center">Tugas Pendahuluan Modul [13] - [13-searching]</h1>
 <p align="center">[Paschalis Rolland Setianto Nugroho] - [109092600011]</p>
 
-### 1. pelamar.go
+### 1. digitpuluhan.go
+```go
+package main
+
+import "fmt"
+
+type arrInt [100]int
+
+func puluhan(x int) int {
+	return x / 10 % 10
+}
+
+func idxPuluhanMax(A arrInt, n int) int {
+	idx := 0
+	for i := 1; i < n; i++ {
+		p, q := puluhan(A[i]), puluhan(A[idx])
+		if p > q || p == q && A[i] > A[idx] {
+			idx = i
+		}
+	}
+	return idx
+}
+
+func idxPuluhanMin(A arrInt, n int) int {
+	idx := 0
+	for i := 1; i < n; i++ {
+		p, q := puluhan(A[i]), puluhan(A[idx])
+		if p < q || p == q && A[i] < A[idx] {
+			idx = i
+		}
+	}
+	return idx
+}
+
+func main() {
+	var A arrInt
+	var n int
+	fmt.Scan(&n)
+	for i := 0; i < n; i++ {
+		fmt.Scan(&A[i])
+	}
+	fmt.Println("Digit puluhan terbesar:", A[idxPuluhanMax(A, n)])
+	fmt.Println("Digit puluhan terkecil:", A[idxPuluhanMin(A, n)])
+}
+```
+
+##### Output
+https://github.com/rollanpake-d/alpro-11-01/blob/7989128e9fd94a421ba36cbc6a596b8779afd5a3/praktikum/13-searching/tp/soal1/image.png
+
+#### Deskripsi
+Program ini membaca N bilangan bulat positif ke dalam array, lalu mencari bilangan dengan digit puluhan terbesar dan terkecil. Jika digit puluhannya sama, dipilih bilangan paling besar untuk kategori terbesar dan paling kecil untuk kategori terkecil.
+
+### 2. lomba.go
+
 ```go
 package main
 
@@ -9,147 +62,71 @@ import "fmt"
 
 const NMAX = 100
 
-type applicant struct {
-	id, name     string
-	testGrade    float64
-	testDuration int
+type Peserta struct {
+	id, nama      string
+	nilai, durasi int
 }
 
-type applicants [NMAX]applicant
+type TabPeserta [NMAX]Peserta
 
-func salinLolos(A applicants, n int, batas float64, B *applicants, m *int) {
-	*m = 0
-	for i := 0; i < n; i++ {
-		if A[i].testGrade >= batas {
-			B[*m] = A[i]
-			*m++
+func idxTerbaik(T TabPeserta, n int) int {
+	idx := 0
+	for i := 1; i < n; i++ {
+		if T[i].nilai > T[idx].nilai || T[i].nilai == T[idx].nilai && T[i].durasi < T[idx].durasi {
+			idx = i
 		}
 	}
+	return idx
 }
 
-func rataDurasi(B applicants, m int) float64 {
-	total := 0
-	for i := 0; i < m; i++ {
-		total += B[i].testDuration
+func idxTerendah(T TabPeserta, n int) int {
+	idx := 0
+	for i := 1; i < n; i++ {
+		if T[i].nilai < T[idx].nilai || T[i].nilai == T[idx].nilai && T[i].durasi > T[idx].durasi {
+			idx = i
+		}
 	}
-	return float64(total) / float64(m)
+	return idx
+}
+
+func diAtasRata(T TabPeserta, n int) int {
+	total, jumlah := 0, 0
+	for i := 0; i < n; i++ {
+		total += T[i].nilai
+	}
+	rata := float64(total) / float64(n)
+	for i := 0; i < n; i++ {
+		if float64(T[i].nilai) > rata {
+			jumlah++
+		}
+	}
+	return jumlah
+}
+
+func cetak(p Peserta) {
+	fmt.Println(p.id, p.nama, p.nilai, p.durasi)
 }
 
 func main() {
-	var A, B applicants
-	var n, m int
-	var batas float64
-
-	// baca data sampai "END"
-	for {
-		var id string
-		fmt.Scan(&id)
-		if id == "END" {
-			break
-		}
-		fmt.Scan(&A[n].name, &A[n].testGrade, &A[n].testDuration)
-		A[n].id = id
-		n++
-	}
-	fmt.Scan(&batas)
-
-	salinLolos(A, n, batas, &B, &m)
-
-	fmt.Println("Data awal:")
-	for i := 0; i < n; i++ {
-		fmt.Printf("%s %s %.1f %d\n", A[i].id, A[i].name, A[i].testGrade, A[i].testDuration)
-	}
-
-	if m == 0 {
-		fmt.Println("Tidak ada pelamar yang lolos")
-		return
-	}
-
-	fmt.Printf("Pelamar lolos (nilai >= %.1f):\n", batas)
-	for i := 0; i < m; i++ {
-		fmt.Printf("%s %s %.1f %d\n", B[i].id, B[i].name, B[i].testGrade, B[i].testDuration)
-	}
-	fmt.Println("Jumlah pelamar lolos:", m)
-	fmt.Printf("Rata-rata durasi: %.2f menit\n", rataDurasi(B, m))
-}
-```
-
-##### Output
-https://github.com/rollanpake-d/alpro-11-01/blob/1ad54b792d2acc9ff4b19c21b2799161cf901e60/praktikum/12-array/tp/soal1_pelamar/image.png
-
-#### Deskripsi
-Program ini membaca data pelamar (ID, nama, nilai tes, dan durasi tes) hingga kata "END", lalu menyalin pelamar yang nilainya memenuhi batas ke array baru. Program menampilkan data awal, daftar pelamar lolos, jumlahnya, serta rata-rata durasi tes mereka.
-
-### 2. nama.go
-
-```go
-package main
-
-import "fmt"
-
-const NMAX = 9999
-
-type arrString [NMAX]string
-
-func bacaData(A *arrString, n int) {
-	for i := 0; i < n; i++ {
-		fmt.Scan(&A[i])
-	}
-}
-
-func cetakData(A arrString, n int) {
-	for i := 0; i < n; i++ {
-		if i > 0 {
-			fmt.Print(", ")
-		}
-		fmt.Print(A[i])
-	}
-	fmt.Println(".")
-}
-
-func sisipData(A *arrString, n *int, p int, x string) {
-	for i := *n; i >= p; i-- {
-		A[i] = A[i-1]
-	}
-	A[p-1] = x
-	*n = *n + 1
-}
-
-func hapusData(A *arrString, n *int, q int) {
-	for i := q - 1; i < *n-1; i++ {
-		A[i] = A[i+1]
-	}
-	*n = *n - 1
-}
-
-func main() {
-	var A arrString
-	var n, p, q int
-	var x string
-
+	var T TabPeserta
+	var n int
 	fmt.Scan(&n)
-	bacaData(&A, n)
-	fmt.Scan(&p, &x)
-	fmt.Scan(&q)
-
-	fmt.Print("Data awal: ")
-	cetakData(A, n)
-
-	sisipData(&A, &n, p, x)
-	fmt.Print("Setelah penyisipan: ")
-	cetakData(A, n)
-
-	hapusData(&A, &n, q)
-	fmt.Print("Setelah penghapusan: ")
-	cetakData(A, n)
+	for i := 0; i < n; i++ {
+		fmt.Scan(&T[i].id, &T[i].nama, &T[i].nilai, &T[i].durasi)
+	}
+	fmt.Println("Peserta terbaik:")
+	cetak(T[idxTerbaik(T, n)])
+	fmt.Println("Peserta dengan nilai terendah:")
+	cetak(T[idxTerendah(T, n)])
+	fmt.Println("Jumlah peserta di atas rata-rata:", diAtasRata(T, n))
 }
 ```
 
 ##### Output
-https://github.com/rollanpake-d/alpro-11-01/blob/1ad54b792d2acc9ff4b19c21b2799161cf901e60/praktikum/12-array/tp/soal2_nama/image.png
+https://github.com/rollanpake-d/alpro-11-01/blob/7989128e9fd94a421ba36cbc6a596b8779afd5a3/praktikum/13-searching/tp/soal2/image.png
 
 #### Deskripsi
-Program ini menyimpan sejumlah nama dalam array, lalu menyisipkan satu nama baru pada posisi p dengan menggeser elemen ke kanan, dan menghapus nama pada posisi q dengan menggeser elemen ke kiri. Isi array ditampilkan sebelum perubahan serta setelah setiap operasi.
+Program ini membaca data peserta lomba (ID, nama, nilai, durasi), lalu mencari peserta terbaik (nilai tertinggi, durasi tercepat jika seri) dan peserta bernilai terendah (durasi terlama jika seri). Program juga menghitung jumlah peserta dengan nilai di atas rata-rata.
 
 ## Kesimpulan
-Kedua program menerapkan array untuk mengelola sekumpulan data dengan bantuan subprogram. Program pelamar menggunakan array bertipe struct untuk menyaring data dan menghitung rata-rata, sedangkan program nama mempraktikkan penyisipan dan penghapusan elemen dengan cara menggeser isi array.
+Kedua program menerapkan konsep searching pada array, yaitu pencarian nilai ekstrem dengan menelusuri elemen satu per satu dan menyimpan indeksnya, tanpa mengurutkan data. Kriteria tambahan digunakan saat terdapat nilai yang sama, dan subprogram membuat kode lebih terstruktur serta mudah dipahami.
