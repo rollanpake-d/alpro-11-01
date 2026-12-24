@@ -209,4 +209,4 @@ Program Go ini mengelola data buku perpustakaan menggunakan subprogram: membaca 
 Praktikum ini mengenalkan penggunaan array untuk menyimpan dan mengolah sekumpulan data bertipe sama, baik tipe dasar (float64) maupun struct. Melalui program curah hujan dan perpustakaan, dipelajari cara mengisi, menelusuri, mencari nilai ekstrem, membalik, serta menghapus elemen array, dengan subprogram agar kode lebih terstruktur dan mudah dipahami.
 
 ## Referensi
-1. Modul 11_Prosedur - sumber: Modul Informatics lab,Telkom University.
+1. Modul 12_Array - sumber: Modul Informatics lab,Telkom University.
