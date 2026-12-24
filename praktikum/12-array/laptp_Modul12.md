@@ -1,66 +1,76 @@
 # <h1 align="center">Tugas Pendahuluan Modul [12] - [12-array]</h1>
 <p align="center">[Paschalis Rolland Setianto Nugroho] - [109092600011]</p>
 
-### 1. sekolah.go
+### 1. pelamar.go
 ```go
 package main
 
 import "fmt"
 
-const NMAX = 1001
+const NMAX = 100
 
-type tabMurid [NMAX]string
-// func cariMurid dibawah ini dari generate AI
-func cariMurid(T tabMurid, n int, nama string, posisi *int, ketemu *bool) {
-	*ketemu = false
-	*posisi = 0
+type applicant struct {
+	id, name     string
+	testGrade    float64
+	testDuration int
+}
+
+type applicants [NMAX]applicant
+
+func salinLolos(A applicants, n int, batas float64, B *applicants, m *int) {
+	*m = 0
 	for i := 0; i < n; i++ {
-		if T[i] == nama {
-			*ketemu = true
-			*posisi = i + 1
-			return
+		if A[i].testGrade >= batas {
+			B[*m] = A[i]
+			*m++
 		}
 	}
 }
 
-func hitungHuruf(T tabMurid, n int, h byte, jumlah *int) {
-	*jumlah = 0
-	for i := 0; i < n; i++ {
-		if len(T[i]) > 0 && T[i][0] == h {
-			*jumlah++
-		}
+func rataDurasi(B applicants, m int) float64 {
+	total := 0
+	for i := 0; i < m; i++ {
+		total += B[i].testDuration
 	}
+	return float64(total) / float64(m)
 }
 
 func main() {
-	var n int
-	fmt.Scan(&n)
+	var A, B applicants
+	var n, m int
+	var batas float64
 
-	var T tabMurid
+	// baca data sampai "END"
+	for {
+		var id string
+		fmt.Scan(&id)
+		if id == "END" {
+			break
+		}
+		fmt.Scan(&A[n].name, &A[n].testGrade, &A[n].testDuration)
+		A[n].id = id
+		n++
+	}
+	fmt.Scan(&batas)
+
+	salinLolos(A, n, batas, &B, &m)
+
+	fmt.Println("Data awal:")
 	for i := 0; i < n; i++ {
-		fmt.Scan(&T[i])
+		fmt.Printf("%s %s %.1f %d\n", A[i].id, A[i].name, A[i].testGrade, A[i].testDuration)
 	}
 
-	var cari string
-	fmt.Scan(&cari)
-
-	var posisi, jumlah int
-	var ketemu bool
-
-	cariMurid(T, n, cari, &posisi, &ketemu)
-
-	var hurufAwal byte
-	if len(cari) > 0 {
-		hurufAwal = cari[0]
+	if m == 0 {
+		fmt.Println("Tidak ada pelamar yang lolos")
+		return
 	}
-	hitungHuruf(T, n, hurufAwal, &jumlah)
 
-	if ketemu {
-		fmt.Printf("Murid terdaftar dan berada di urutan absen ke-%d\n", posisi)
-	} else {
-		fmt.Println("Murid tidak terdaftar")
+	fmt.Printf("Pelamar lolos (nilai >= %.1f):\n", batas)
+	for i := 0; i < m; i++ {
+		fmt.Printf("%s %s %.1f %d\n", B[i].id, B[i].name, B[i].testGrade, B[i].testDuration)
 	}
-	fmt.Printf("Jumlah murid dengan huruf awal %c: %d\n", hurufAwal, jumlah)
+	fmt.Println("Jumlah pelamar lolos:", m)
+	fmt.Printf("Rata-rata durasi: %.2f menit\n", rataDurasi(B, m))
 }
 ```
 
@@ -70,73 +80,68 @@ https://github.com/rollanpake-d/alpro-11-01/blob/bc6219c9686e34e73c0c3173bd18f42
 #### Deskripsi
 Kode Go tersebut berfungsi untuk mencari nama murid dalam daftar, mengetahui nomor urut absensinya jika terdaftar, serta menghitung berapa banyak murid yang namanya diawali huruf yang sama dengan huruf pertama nama yang dicari.
 
-### 2. penduduk.go
+### 2. nama.go
 
 ```go
 package main
 
 import "fmt"
 
-const NMAX = 1000
+const NMAX = 9999
 
-type penduduk struct {
-	nama  string
-	tahun int
-	kota  string
-}
+type arrString [NMAX]string
 
-type tabPenduduk [NMAX]penduduk
-
-func cariTahun(T tabPenduduk, n, th int, idx *int) {
-	*idx = -1
+func bacaData(A *arrString, n int) {
 	for i := 0; i < n; i++ {
-		if T[i].tahun == th {
-			*idx = i
-			return
-		}
+		fmt.Scan(&A[i])
 	}
 }
-// func tertuaTermuda dibawah ini dibantu dari generate AI
-func tertuaTermuda(T tabPenduduk, n int, tua, muda *penduduk) {
-	*tua = T[0]
-	*muda = T[0]
-	for i := 1; i < n; i++ {
-		if T[i].tahun < tua.tahun {
-			*tua = T[i]
+
+func cetakData(A arrString, n int) {
+	for i := 0; i < n; i++ {
+		if i > 0 {
+			fmt.Print(", ")
 		}
-		if T[i].tahun > muda.tahun {
-			*muda = T[i]
-		}
+		fmt.Print(A[i])
 	}
+	fmt.Println(".")
+}
+
+func sisipData(A *arrString, n *int, p int, x string) {
+	for i := *n; i >= p; i-- {
+		A[i] = A[i-1]
+	}
+	A[p-1] = x
+	*n = *n + 1
+}
+
+func hapusData(A *arrString, n *int, q int) {
+	for i := q - 1; i < *n-1; i++ {
+		A[i] = A[i+1]
+	}
+	*n = *n - 1
 }
 
 func main() {
-	var n int
+	var A arrString
+	var n, p, q int
+	var x string
+
 	fmt.Scan(&n)
+	bacaData(&A, n)
+	fmt.Scan(&p, &x)
+	fmt.Scan(&q)
 
-	var T tabPenduduk
-	for i := 0; i < n; i++ {
-		fmt.Scan(&T[i].nama, &T[i].tahun, &T[i].kota)
-	}
+	fmt.Print("Data awal: ")
+	cetakData(A, n)
 
-	var th int
-	fmt.Scan(&th)
+	sisipData(&A, &n, p, x)
+	fmt.Print("Setelah penyisipan: ")
+	cetakData(A, n)
 
-	var idx int
-	cariTahun(T, n, th, &idx)
-
-	var tua, muda penduduk
-	if n > 0 {
-		tertuaTermuda(T, n, &tua, &muda)
-	}
-
-	if idx != -1 {
-		fmt.Printf("%s %d %s ditemukan di index ke-%d\n", T[idx].nama, T[idx].tahun, T[idx].kota, idx)
-	} else {
-		fmt.Println("Data tidak ditemukan")
-	}
-	fmt.Printf("Penduduk tertua: %s (%d)\n", tua.nama, tua.tahun)
-	fmt.Printf("Penduduk termuda: %s (%d)\n", muda.nama, muda.tahun)
+	hapusData(&A, &n, q)
+	fmt.Print("Setelah penghapusan: ")
+	cetakData(A, n)
 }
 ```
 
