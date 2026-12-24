@@ -75,10 +75,10 @@ func main() {
 ```
 
 ##### Output
-https://github.com/rollanpake-d/alpro-11-01/blob/bc6219c9686e34e73c0c3173bd18f4284484b268/praktikum/11-prosedur/tp/sekolah/image.png
+https://github.com/rollanpake-d/alpro-11-01/blob/1ad54b792d2acc9ff4b19c21b2799161cf901e60/praktikum/12-array/tp/soal1_pelamar/image.png
 
 #### Deskripsi
-Kode Go tersebut berfungsi untuk mencari nama murid dalam daftar, mengetahui nomor urut absensinya jika terdaftar, serta menghitung berapa banyak murid yang namanya diawali huruf yang sama dengan huruf pertama nama yang dicari.
+Program ini membaca data pelamar (ID, nama, nilai tes, dan durasi tes) hingga kata "END", lalu menyalin pelamar yang nilainya memenuhi batas ke array baru. Program menampilkan data awal, daftar pelamar lolos, jumlahnya, serta rata-rata durasi tes mereka.
 
 ### 2. nama.go
 
@@ -146,10 +146,10 @@ func main() {
 ```
 
 ##### Output
-https://github.com/rollanpake-d/alpro-11-01/blob/bc6219c9686e34e73c0c3173bd18f4284484b268/praktikum/11-prosedur/tp/penduduk/image.png
+https://github.com/rollanpake-d/alpro-11-01/blob/1ad54b792d2acc9ff4b19c21b2799161cf901e60/praktikum/12-array/tp/soal2_nama/image.png
 
 #### Deskripsi
-kode ini berfungsi untuk menyimpan data penduduk (nama, tahun lahir, dan kota), mencari penduduk pertama berdasarkan tahun lahir tertentu, serta menentukan penduduk tertua dan termuda dari seluruh data yang dimasukkan.
+Program ini menyimpan sejumlah nama dalam array, lalu menyisipkan satu nama baru pada posisi p dengan menggeser elemen ke kanan, dan menghapus nama pada posisi q dengan menggeser elemen ke kiri. Isi array ditampilkan sebelum perubahan serta setelah setiap operasi.
 
 ## Kesimpulan
-kedua program tersebut berfungsi untuk mengelola dan mengolah daftar data (nama murid serta data penduduk) guna mencari informasi tertentu, menghitung jumlah berdasarkan huruf awal, dan mengetahui data paling tua atau paling muda.
+Kedua program menerapkan array untuk mengelola sekumpulan data dengan bantuan subprogram. Program pelamar menggunakan array bertipe struct untuk menyaring data dan menghitung rata-rata, sedangkan program nama mempraktikkan penyisipan dan penghapusan elemen dengan cara menggeser isi array.
